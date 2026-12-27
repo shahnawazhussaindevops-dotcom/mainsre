@@ -59,11 +59,11 @@ for (const [label, log] of [
 // 4) Store: built-in local server present, validation works
 line('4. Store');
 await store.load();
-const servers = store.list();
+const servers = await store.list();
 console.log('servers:', servers.map((s) => `${s.name}[${s.kind}]`).join(', '));
 console.assert(servers.some((s) => s.id === 'local' && s.builtin), 'built-in local must exist');
 let threw = false;
-try { await store.add({}); } catch { threw = true; }
+try { await store.add("local-dev-user", {}); } catch { threw = true; }
 console.assert(threw, 'add({}) should reject missing fields');
 console.log('validation rejects empty input:', threw);
 

@@ -201,6 +201,7 @@ app.post('/api/execute-fix', async (req, res) => {
     });
     
     const execution = await automationEngine.execute(
+      req.user.id,
       tmpRunbookId,
       serverId,
       broadcast,
@@ -295,6 +296,7 @@ app.post('/api/automation/run', async (req, res) => {
     }
     // Run asynchronously — results come via WebSocket
     const execution = await automationEngine.execute(
+      req.user.id,
       runbookId,
       serverId,
       broadcast,
@@ -320,14 +322,14 @@ app.get('/api/automation/schedules', (_req, res) => {
   res.json(automationEngine.listSchedules());
 });
 
-app.post('/api/automation/schedule', (req, res) => {
+app.post('/api/automation/schedule', async (req, res) => {
   try {
     const { runbookId, serverId, intervalMs } = req.body || {};
     if (!runbookId || !serverId || !intervalMs) {
       return res.status(400).json({ error: 'runbookId, serverId, and intervalMs are required.' });
     }
-    const schedule = automationEngine.addSchedule(
-      runbookId, serverId, Number(intervalMs), broadcast, sshRunCommand
+    const schedule = await automationEngine.addSchedule(
+      req.user.id, runbookId, serverId, Number(intervalMs), broadcast, sshRunCommand
     );
     res.json(schedule);
   } catch (e) {
